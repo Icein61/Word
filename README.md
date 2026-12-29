@@ -1,5 +1,7 @@
 # 策略游戏客户端开发 · 简历与面试
 
+**[下载完整离线包（ZIP）](game-client-interview.zip?raw=true)**　包含 10 份资料和使用说明。
+
 **[阅读简历与岗位短版](docs/resume.md)**　·　**[打开面试讲稿](docs/interview-guide.md)**　·　**[下载一页 Word 项目经历](docs/resume.docx)**
 
 我用 Unity 和 Lua 做策略游戏客户端。这里选了两件能从头讲到边界的工作。一个是独立完成限步染色活动的客户端开发，另一个是处理跨服投票里旧详情覆盖新选择的问题。先看简历，再试着回答下面两问。
@@ -18,7 +20,7 @@
 
 ## 离线练习
 
-在仓库首页点击 **Code → Download ZIP**，解压后打开 `docs/project-review.html`。网页可以离线运行，请保留同一目录下的文件。GitHub 上直接打开 HTML 文件会显示源码。
+解压资料包后，用浏览器打开 `docs/project-review.html`。网页可以离线运行，请保留同一目录下的文件。GitHub 上直接打开 HTML 文件会显示源码。
 
 | 资料 | 适合练什么 |
 | --- | --- |
