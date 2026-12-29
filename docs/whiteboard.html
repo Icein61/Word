@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>面试白板 · 连通染色与请求时序</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f4;color:#162f43;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+header{color:white;background:#153146}main,.wrap{margin:auto;max-width:1100px;padding:28px 24px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4vw,36px);line-height:1.4;margin:8px 0}h2{font-size:22px;line-height:1.5}h3{font-size:16px;margin-bottom:8px}
+.top,nav,.row,.actions,.pills{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.top,.row{justify-content:space-between}
+.top{color:#a6e4d7}.top,.eyebrow{font-weight:700;font-size:14px}.eyebrow{color:#11695f;letter-spacing:.04em}
+a{color:#05695e;font-weight:650;text-underline-offset:4px}.top a{color:white;font-size:14px}header p{color:#deebf0}
+nav{padding-top:20px;gap:10px}nav a{padding:7px 16px;color:#eff9fc;text-decoration:none;border-radius:7px;background:#29485d}
+nav a[aria-current]{color:#173842;background:#a6e4d7}
+button,select{font:inherit;font-weight:600;color:#153146;border:1px solid #b9cbd2;border-radius:8px;background:#fff;padding:7px 14px;cursor:pointer;max-width:100%}
+select{font-size:15px}button:not(:disabled):hover,select:hover{border-color:#12685f;box-shadow:0 0 0 2px #08635622}
+:focus-visible{outline:3px solid #b85c00;outline-offset:3px}
+button.primary{background:#08695d;color:#fff;border-color:#08695d}button:disabled{opacity:.48;cursor:default}
+.grid{display:grid;grid-template-columns:1.04fr 1fr;gap:18px;margin:18px 0}
+.card,.ask{background:#fff;border:1px solid #d6e2e5;border-radius:14px;padding:22px;min-width:0}
+.small{color:#465f71;font-size:14px}.small a{font-size:14px}
+.intro{margin-top:9px}.label{color:#335064;font-size:14px;font-weight:600}
+.board{display:grid;gap:8px;margin:23px auto;max-width:308px;justify-content:center}
+.tile{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;font-size:14px;gap:1px;border:2px solid transparent;border-radius:12px}
+.tile b{font:700 23px/1.2 ui-monospace,monospace}.tile[aria-pressed=true]{border-color:#173346;box-shadow:0 0 0 2px white inset}
+.red{background:#ffddce;color:#883316}.blue{background:#cce5ff;color:#133f72}.wall{background:#e1e7ea;color:#476072}.active{outline:3px dashed #08695d;outline-offset:1px}
+.track{height:6px;background:#e5edef;border-radius:8px;margin:12px 0 18px;overflow:hidden}.track span{display:block;height:100%;background:#087a6a}
+.speech{padding:13px 15px;background:#edf7f5;border-radius:9px;color:#134f4a;margin:13px 0;min-height:80px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}.stat div{padding:10px;background:#f2f6f8;border-radius:8px}
+.stat span,.pills span{display:block;font-size:14px;color:#465f71}.stat strong{font-size:22px;line-height:1.3}
+.pills{min-height:35px;margin-bottom:10px;gap:6px}.pills b{display:inline-grid;place-items:center;background:#deefeb;color:#13574f;border-radius:6px;min-width:30px;padding:1px 5px}
+.actions{gap:8px;margin-top:16px}details{border-top:1px solid #d8e4e6;padding-top:12px;margin-top:13px}summary{cursor:pointer;color:#08695d;font-weight:650}details p{margin-top:8px}
+.ask{padding:16px 22px}.ask .row{align-items:baseline}.ask h3{margin:0}footer{margin:22px 0 10px}
+ol{padding:0;list-style:none;counter-reset:num;margin-bottom:0}li{display:flex;gap:13px;padding:11px 10px;border-top:1px solid #e1ebee;color:#526979}
+li:before{counter-increment:num;content:counter(num,decimal-leading-zero);font-variant-numeric:tabular-nums;font-weight:bold;color:#356259}
+li.current{background:#e2f3ef;color:#104f46;font-weight:650;border-radius:7px}li.past{color:#243d4e}
+.notice{font-size:15px;background:#fcf3e5;border-radius:8px;padding:11px 14px;margin:12px 0;color:#684811}
+[hidden]{display:none!important}
+@media(max-width:780px){.grid{grid-template-columns:1fr;gap:12px;margin:14px 0}.wrap,main{padding:18px 15px}.card,.ask{padding:16px}.board{max-width:238px;margin:16px auto}.tile{font-size:13px}.tile b{font-size:20px}button,select{font-size:14px;padding:8px 11px}.stat div{padding:9px}.stat strong{font-size:20px}nav a{padding:6px 12px}.speech{min-height:0}li{padding:7px;font-size:15px}h2{font-size:20px}}
+</style>
+</head>
+<body>
+<header id="grid"><div class="wrap" id="net">
+<div class="top"><span>游戏客户端　 /　面试白板</span><a href="project-review.html">回到项目复盘 ↗</a></div>
+<h1>先预测下一步，再看状态如何变化</h1>
+<p>两个可反复推演的例子。参数和数据均为练习设定，所有计算在浏览器内完成。</p>
+<nav aria-label="白板切换"><a id="linkGrid" href="#grid">01　连通染色</a><a id="linkNet" href="#net">02　请求时序</a></nav>
+</div></header>
+<main>
+<section id="gridLab">
+<div class="row"><h2>一次点击，哪些格子会改变？</h2>
+<select id="example" aria-label="棋盘示例"><option>同一格被两条路径发现</option><option>障碍隔开的同色区域</option><option>行尾和下一行行首</option></select></div>
+<p class="intro">最后一步，目标是所有可染格变蓝。先选起点和新颜色，预测变更集合。起点入队后，每次出队都检查四邻。</p>
+<div class="grid">
+<div class="card">
+<div class="row"><h3>按行编号的棋盘</h3><label class="label">新颜色　<select id="paint"><option value="2">蓝</option><option value="1">红</option></select></label></div>
+<div class="board" id="tiles" role="group" aria-label="点击格子选择起点"></div>
+<p id="gridHint" class="small"></p>
+<p class="small">实线框为起点，虚线框为刚出队的格子。切换起点或颜色时从初始盘重新演示。</p>
+</div>
+<div class="card">
+<div class="row"><span class="eyebrow">BFS　 /　先入先出</span><span id="gProgress" class="small"></span></div>
+<div class="track"><span id="gBar"></span></div>
+<div aria-live="polite"><p class="speech" id="gReason"></p>
+<div class="label">待处理队列　·　左端先出</div><div class="pills" id="queue"></div>
+<div class="label">变更格　·　按发现顺序</div><div class="pills" id="changed"></div>
+<div class="stat"><div><span>变更格</span><strong id="hits"></strong></div><div><span>剩余步数</span><strong id="moves"></strong></div><div><span>棋盘结果</span><strong id="result"></strong></div></div></div>
+<div class="actions"><button id="gPrev">上一步</button><button class="primary" id="gNext">起点入队</button><button id="gEnd">看结果</button><button id="gReset">重置</button></div>
+<div class="actions"><button id="undo">撤销本次染色</button><button id="replay">重放操作</button></div></div>
+</div>
+<div class="ask"><div class="row"><h3>面试官　最后一步，步数和非目标格都变成零，谁先判？</h3><a href="board-interview.html#q06">第一场第 6 轮 ↗</a></div>
+<details><summary>核对思路</summary><p>操作完成后先检查胜利，再检查步数。无效操作不扣步。本例入队时立即改色，后来的邻居看见新色就不会重复入队。只看连通搜索是 Θ(K)，结算时再扫描全盘则整步是 Θ(N)。</p>
+<p>“上一步”只用于查看算法中间帧。“撤销本次染色”按本次变更格和原色回滚，用来演示差量恢复。“重放操作”是从初始盘重做同一坐标和选色的教学操作。实际结算后能否撤销由产品规则决定。</p></details>
+</div></section>
+<section id="netLab" hidden>
+<div class="row"><h2>查询 A 发出后，玩家改选了第 5 档</h2>
+<select id="scenario" aria-label="回包场景">
+<option value="normal">改选成功，旧详情晚到</option><option value="fail">改选失败</option><option value="closed">旧详情到达时已截票</option><option value="switch">等待时切换场次</option><option value="stale">补查仍然读到旧值</option><option value="fresh">补查之前已有更新</option></select></div>
+<p class="intro">初始选择为第 2 档。先预测响应里的选择和权限应分别怎么处理，再按事件顺序推进。</p>
+<div class="grid">
+<div class="card"><h3>事件顺序</h3><p class="small">绿底表示当前事件。每推进一步，观察选档和权限的变化。</p><ol id="timeline"></ol></div>
+<div class="card">
+<div class="row"><span class="eyebrow" id="context"></span><span class="small" id="nProgress"></span></div><div class="track"><span id="nBar"></span></div>
+<div aria-live="polite">
+<div class="stat"><div><span>当前档位</span><strong id="chosen"></strong></div><div><span>选档版本</span><strong id="version"></strong></div><div><span>可再改选</span><strong id="access"></strong></div></div>
+<p id="nReason" class="speech"></p>
+<p id="nQuery" class="small"></p>
+<p id="naive" class="notice"></p></div>
+<div class="actions"><button id="nPrev">上一步</button><button class="primary" id="nNext">下一个事件</button><button id="nEnd">看结果</button><button id="nReset">重置</button></div>
+</div></div>
+<div class="ask"><div class="row"><h3>面试官　我只允许你改查询响应，可以保证再也不会跳回去吗？</h3><a href="board-interview.html#q19">第一场第 19 轮 ↗</a></div>
+<details><summary>为什么补查也有可能读到 2？</summary><p>第一次查询发出时版本是 0，改选成功后本地版本变成 1，能识别这次查询期间有更新。补查发出时版本已经是 1，若在途期间无人再改，本地没有依据拦下第二次返回的 2。</p><p>有权限的其他玩家也可能确实改回了 2。要区分二者，需要可比较的权威写入和读取版本，或相应的读写保证。切换到“补查仍然读到旧值”验证这个边界。</p></details>
+</div></section>
+<footer class="small"><a href="practice.html">专项题库</a>　·　<a href="board-interview.html">棋盘解谜面试</a>　·　<a href="client-interview.html">综合技术面试</a></footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), set=(id,value)=>{el(id).textContent=value};
+function chooseTab(){
+ const net=location.hash==='#net';
+ el('netLab').hidden=!net; el('gridLab').hidden=net;
+ el(net?'linkNet':'linkGrid').setAttribute('aria-current','page');
+ el(net?'linkGrid':'linkNet').removeAttribute('aria-current');
+}
+addEventListener('hashchange',chooseTab); chooseTab();
+const boards=[
+ {w:2,b:[1,1,1,1],start:0,hint:'从 1 出发。先向右再向下，观察格子 4 最终被加入几次。'},
+ {w:3,b:[1,1,0,2,0,1,2,1,1],start:0,hint:'从 1 出发。已有的蓝格和障碍都不能作为红色搜索的通道。试着点击 5 号障碍。'},
+ {w:3,b:[2,2,1,1,2,2],start:2,hint:'3 和 4 的编号相邻，但分别在两行的两端。它们能互相扩展吗？'}
+];
+const colors=['障碍','红','蓝'];
+let active=boards[0],origin=0,frames=[],g=0,rolled=false;
+function walk(original,w,start,to){
+ const arr=original.slice(),before=arr[start],changed=[],log=[];let head=0;
+ function save(text,last=-1,result='演示中',moves=1){
+   log.push({b:arr.slice(),pending:changed.slice(head),changed:changed.slice(),text,last,result,moves});
+ }
+ save('起点 '+(start+1)+'，原值为'+colors[before]+'，新色为'+colors[to]+'。先判断这次操作是否合法。',-1,'待操作');
+ if(!before||before===to){
+   save(!before?'障碍格不能染色。没有入队，也不消耗步数。':'选择了相同颜色。没有入队，也不消耗步数。',-1,'无效');
+   return log;
+ }
+ function enter(i){arr[i]=to;changed.push(i)}
+ enter(start);save('起点入队时立即改色。后续通过原色判断哪些格子还可以扩展。');
+ while(head<changed.length){
+   const i=changed[head++],col=i%w,near=[],newCells=[];
+   if(col>0)near.push(i-1); if(col<w-1)near.push(i+1);
+   if(i>=w)near.push(i-w); if(i+w<arr.length)near.push(i+w);
+   for(const j of near)if(arr[j]===before){enter(j);newCells.push(j+1)}
+   save('取出 '+(i+1)+'。检查邻格 '+(near.map(x=>x+1).join('、')||'无')+'。'+(newCells.length?'新入队 '+newCells.join('、')+'，入队时改色。':'没有新的同色邻格。'),i);
+ }
+ const rest=arr.filter(x=>x!==0&&x!==2).length;
+ save('队列已空，有效操作消耗最后一步。'+(rest?'全盘还剩 '+rest+' 个非目标格，步数已耗尽。':'全盘达标，先判胜利，剩余步数为零不影响结果。'),-1,rest?'失败':'胜利',0);
+ return log;
+}
+function badges(id,list){
+ const holder=el(id);holder.replaceChildren();
+ if(!list.length){const v=document.createElement('span');v.textContent='空';holder.append(v)}
+ for(const i of list){const v=document.createElement('b');v.textContent=i+1;holder.append(v)}
+}
+function gridRefresh(){
+ const s=frames[g],board=el('tiles'),end=g===frames.length-1;
+ board.style.gridTemplateColumns='repeat('+active.w+', minmax(0, 92px))';
+ if(board.children.length!==s.b.length){
+   board.replaceChildren();
+   for(let j=0;j<s.b.length;j++){
+     const btn=document.createElement('button');
+     btn.append(document.createElement('b'),document.createElement('span'));
+     btn.onclick=()=>{origin=j;beginGrid()};board.append(btn);
+   }
+ }
+ s.b.forEach((value,j)=>{
+   const btn=board.children[j];btn.className='tile '+['wall','red','blue'][value]+(j===s.last?' active':'');
+   btn.setAttribute('aria-pressed',String(j===origin));
+   btn.setAttribute('aria-label','选择格子 '+(j+1)+'，初始为'+colors[active.b[j]]+'，当前为'+colors[value]);
+   btn.children[0].textContent=j+1;btn.children[1].textContent=colors[value];
+ });
+ set('gridHint',active.hint);set('gProgress',rolled?'已撤销':g+' / '+(frames.length-1));
+ el('gBar').style.width=100*g/(frames.length-1)+'%';
+ set('gReason',s.text);badges('queue',s.pending);badges('changed',s.changed);
+ set('hits',s.changed.length);set('moves',s.moves);set('result',s.result);
+ el('gPrev').disabled=g===0||rolled;el('gNext').disabled=end;el('gEnd').disabled=end;
+ set('gNext',end?'推演结束':g===0?'执行点击':s.pending.length?'取出队首':'判定结果');
+ el('undo').disabled=rolled||!end||!s.changed.length;
+ el('replay').disabled=!end||s.result==='无效';
+}
+function beginGrid(jump=false){
+ rolled=false;frames=walk(active.b,active.w,origin,Number(el('paint').value));g=jump?frames.length-1:0;gridRefresh()
+}
+el('example').onchange=()=>{active=boards[el('example').selectedIndex];origin=active.start;el('paint').value='2';beginGrid()};
+el('paint').onchange=()=>beginGrid();el('gNext').onclick=()=>{g++;gridRefresh()};
+el('gPrev').onclick=()=>{g--;gridRefresh()};el('gEnd').onclick=()=>{g=frames.length-1;gridRefresh()};
+el('gReset').onclick=()=>beginGrid();
+el('undo').onclick=()=>{
+ const final=frames[g],restored=final.b.slice(),from=active.b[origin];
+ for(const index of final.changed)restored[index]=from;
+ frames=[frames[0],{...frames[0],b:restored,text:'按变更记录把 '+final.changed.length+' 个格子恢复为'+colors[from]+'色，将步数还原。可重放相同的坐标和选色。',result:'已撤销'}];
+ rolled=true;g=1;gridRefresh()
+};
+el('replay').onclick=()=>beginGrid(true);beginGrid();
+function trace(kind){
+ const lines=[];
+ let session='甲',phase='投票中',chosen=2,version=0,access=true,plain=2,readAt=null,follow='暂无补查';
+ function save(event,reason){
+   lines.push({event,reason,chosen,plain,access,version,session,phase,readAt,follow});
+ }
+ save('场次甲，原选择为 2','A 将查询当前场次的详情。选档版本只记录本端已确认的改选。');
+ const key=session;readAt=version;
+ save('发出查询 A','查询记录发出时的场次和选档版本。此时没有发生新的改选。');
+ save('发出改选 B，目标为 5','点击按钮表达意图。等待 B 成功之后再增加版本。');
+ if(kind==='fail'){
+   save('B 返回失败','没有成功的改选，版本保持 0。不能用失败意图覆盖详情。');
+ }else{
+   chosen=5;plain=5;version++;
+   save('B 成功，确认第 5 档','本端选档版本增加到 1。本例在 A 到达前仍显示原有权限。');
+ }
+ if(kind==='switch'){
+   session='乙';chosen=3;plain=3;version=0;access=true;
+   save('切换到场次乙，选择为 3','场次已改变。版本号只在所属场次内比较。');
+ }
+ if(key!==session){
+   save('场次甲的 A 返回，丢弃','先检查归属。旧场次的选择和权限都不能写入场次乙，也不为它安排补查。');return lines;
+ }
+ if(kind==='closed')phase='已截票';
+ access=false;plain=2;
+ const keep=phase==='投票中'&&readAt!==version&&chosen!==2;
+ if(!keep){
+   chosen=2;
+   save(kind==='closed'?'A 携带截止结果 2':'A 返回 2，权限关闭',kind==='closed'?'阶段已改变，应采纳截止结果。保护开放期的个人选择不适用于公示阶段。':'版本没有变化，接受 A 返回的选择和权限。');return lines;
+ }
+ follow='已安排补查';
+ save('A 返回 2，权限关闭','同一场次内，查询期间已有成功的改选。保留 5，接受权限变化。延后补查，等待当前请求出队。');
+ if(kind==='fresh'){
+   chosen=4;plain=4;follow='旧补查已取消';
+   save('执行补查前，收到更新的详情 4','假设此时收到可确认更新的权威详情。原定补查依赖的快照已失效，不再多发请求。');return lines;
+ }
+ readAt=version;follow='补查在途';
+ save('补查 C 发出，记住版本 1','此刻记录的新版本已经是 1。先想想如果 C 仍返回 2，字段保护还会触发吗？');
+ const value=kind==='stale'?2:5;
+ chosen=value;plain=value;follow='补查结束';
+ save('C 返回 '+value,kind==='stale'?'查询期间版本未变，接纳 2。单靠本端版本无法判断这是旧读还是别人刚改成 2。':'C 返回 5，确认本次选择。此例能得到一致结果，不能据此推断每次补查都读到最新值。');
+ return lines;
+}
+let snapshots=[],step=0;
+function netRefresh(){
+ const s=snapshots[step],last=snapshots.length-1;const ol=el('timeline');ol.replaceChildren();
+ snapshots.forEach((x,i)=>{const li=document.createElement('li');li.className=i===step?'current':i<step?'past':'';li.textContent=i<=step?x.event:'待推演';if(i===step)li.setAttribute('aria-current','step');ol.append(li)});
+ set('context','场次'+s.session+'　/　'+s.phase);set('nProgress',(step+1)+' / '+(last+1));el('nBar').style.width=100*(step+1)/(last+1)+'%';
+ set('chosen',s.chosen);set('version',s.version);set('access',s.access?'是':'否');set('nReason',s.reason);
+ set('nQuery','最近一次查询发出时的版本 '+(s.readAt===null?'—':s.readAt)+'　·　'+s.follow);
+ set('naive','对照　若同一场次的详情整包覆盖，此刻会显示第 '+s.plain+' 档。'+(s.plain!==s.chosen?'两种处理已产生差异。':''));
+ el('nPrev').disabled=step===0;el('nNext').disabled=el('nEnd').disabled=step===last;
+}
+function beginNet(){snapshots=trace(el('scenario').value);step=0;netRefresh()}
+el('scenario').onchange=beginNet;el('nReset').onclick=beginNet;
+el('nPrev').onclick=()=>{step--;netRefresh()};el('nNext').onclick=()=>{step++;netRefresh()};
+el('nEnd').onclick=()=>{step=snapshots.length-1;netRefresh()};beginNet();
+</script>
+</body>
+</html>
