@@ -1,6 +1,8 @@
-# 策略游戏客户端开发 · 简历与面试
+# 策略游戏客户端开发 · 工作回顾、简历与面试
 
-**[下载完整离线包（ZIP）](game-client-interview.zip?raw=true)**　包含 10 份资料和使用说明。
+**[下载完整离线包（ZIP）](game-client-interview.zip?raw=true)**　包含 12 份资料和使用说明。
+
+**半年工作回顾**　[在线阅读](docs/work-summary.md) · [Word 版](docs/work-summary.docx)　从接手已有功能到独立负责玩法，回顾五个技术决定、能力边界和下一步计划。
 
 **[阅读简历与岗位短版](docs/resume.md)**　·　**[打开面试讲稿](docs/interview-guide.md)**　·　**[下载一页 Word 项目经历](docs/resume.docx)**
 
