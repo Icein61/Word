@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>独立练习 · 12 周学习记录</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.7 system-ui,'Microsoft YaHei',sans-serif;color:#162f43;background:#f2f6f6}main,.wrap{max-width:1060px;margin:auto;padding:25px 22px}header{background:#143249;color:white}
+.top,.row,.buttons,.pager{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}.top,.pager{justify-content:space-between}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,4vw,32px);margin:7px 0 3px}h2{font-size:22px;margin-bottom:6px}h3{font-size:17px;margin:18px 0 5px}header p{color:#d1e5ec}a{color:#096559;font-weight:600;text-underline-offset:3px}header a{color:white}.top{color:#a7e5d8}.small,small,.top{font-size:14px}.small,small{color:#435f70}
+button,select,.load{font:inherit;border:1px solid #aec6ca;color:#15344c;background:white;padding:6px 13px;border-radius:8px;cursor:pointer;max-width:100%}button:disabled{opacity:.5}button:not(:disabled):hover,.load:hover{border-color:#08695d}button.primary{background:#08695d;border-color:#08695d;color:white}
+progress{width:100%;height:13px;accent-color:#08695d}input{accent-color:#08695d}.layout{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin:15px 0}
+.panel,details{background:#fff;padding:21px;border:1px solid #d2e1e4;border-radius:14px;min-width:0}.tag,summary{font-size:14px;font-weight:700;color:#08695d}summary{cursor:pointer;font-size:16px}details{margin-bottom:14px;padding:12px 18px}details p{margin-top:8px}.item{cursor:pointer;border-top:1px solid #e2ebed;display:flex;gap:10px;padding:11px 0}.item input{min-width:18px;height:18px;margin-top:5px}.item small{display:block;color:#056458;font-weight:700}.note{background:#e9f5f1;color:#0c504b;padding:12px 14px;border-radius:9px;margin:12px 0}.part{display:flex;align-items:center;gap:8px;cursor:pointer;margin:8px 0}.part input{width:17px;height:17px}textarea{width:100%;padding:10px;border:1px solid #aec6ca;border-radius:8px;min-height:157px;font:inherit;resize:vertical;color:#142f45}.buttons{gap:8px;margin:12px 0}.buttons button,.load{font-size:14px}code{background:#eaf0f3;padding:3px 6px;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #cb6400;outline-offset:2px}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.panel,.wrap,main{padding:16px}h2{font-size:20px}select{width:100%;font-size:15px}.pager{gap:9px}button{font-size:15px}}
+</style></head>
+<body><header><div class="wrap"><div class="top"><b>Unity + Lua　 /　个人练习</b><a href="project-review.html">项目复盘 ↗</a></div>
+<h1>12 周独立练习</h1><p>先写自己的预测，再写代码。每周用一个没见过的条件检验理解。</p></div></header>
+<main>
+<details id="intro"><summary>从这里开始　·　第一小时怎么练</summary>
+<p>前 10 分钟画两支队伍引用的成员表。接着用 25 分钟尝试直接赋值、浅拷贝和复制内层数组。再用 15 分钟写一条能让浅拷贝失败的测试。最后 10 分钟合上代码，说明修改一支队伍为什么会影响另一支。</p>
+<p>每周练 5 次，每次约 1 小时。第 3 次先独立实现，第 4 次约隔 48 小时做变式。7 天后抽测。卡住时只向 Agent 要一个反例，若看过答案，另找时间重新做。</p>
+<p>备份压缩包中的 exercises 目录，在副本中修改 tasks.lua。用本地 Lua 运行本周命令。没有运行环境可以先手推，真正执行后再登记独立实现。项目对照仅在获授权的本地环境进行。缺少项目、Unity 或设备时，相应验证请保留待测。</p>
+</details>
+<div class="pager"><select id="pickWeek" aria-label="选择练习周"></select><div class="row"><button id="prev">上一周</button><button id="next" class="primary">下一周</button></div></div>
+<progress id="bar" value="0" max="60" aria-label="完成练习次数"></progress><p id="status" class="small" role="status"></p>
+<div class="layout">
+<section class="panel"><div class="tag" id="week"></div><h2 id="topic"></h2><div class="small" id="fn"></div>
+<h3>本周动手任务</h3><div id="days"></div><h3>回到项目</h3><p id="trace"></p><p id="goal" class="note"></p>
+<div class="row small"><a id="ref" href="board-interview.html">对照问答</a><a id="white" href="whiteboard.html">交互白板</a><a href="practice.html">专项题库</a></div></section>
+<section class="panel"><div class="tag">复测与记录</div><h2>哪些已经自己验证？</h2><p class="small">做完任务和通过验收分别统计。自评没有证据时先留空。</p>
+<div id="checks"></div>
+<h3><label for="notes">我的练习笔记</label></h3>
+<textarea id="notes" maxlength="6000" placeholder="原先预测了什么？&#10;哪个输入让预测失败？&#10;实际现象和修改理由&#10;看了哪些提示？&#10;隔天重试与 7 天复测的结果"></textarea>
+<p class="small">只记匿名练习。不要填写真实项目代码、账号或日志。进度只在本机浏览器保存，换设备或移动文件前请导出。</p>
+<div class="buttons"><button id="export">导出所有周记录</button><button id="import">导入记录</button><input id="load" type="file" accept=".json,application/json" hidden></div>
+<p id="notice" class="small" role="status"></p>
+</section></div>
+<div class="row small"><a href="learning-plan.docx">打印版计划</a><a href="work-summary.docx">半年回顾</a><a href="resume.docx">项目经历</a></div>
+</main>
+<script>
+'use strict';
+const lessons=[{"idx": "01", "title": "Lua 表与数据归属", "func": "copyTeam", "ref": "第二场 2–5", "link": "client-interview.html#q02", "days": ["做首页的队伍实验。画出外表和内表的引用，先猜再打印。", "对比 nil、false 与空表。用 next 和 rawget 解释三种结果。", "独立复制队伍编号与成员数组，修改副本验证原数据不变。", "改成两份编队共享只读角色资料。画出应复制和应共享的边界。", "审阅一份只复制外表的错误实现，写下最小反例与修正理由。"], "goal": "交一张引用图和双向修改断言。新增嵌套装备表后，能指出复制方案要改哪里。", "trace": "挑一处存档初始化，查源表和目标表的写入点。画出嵌套表实际是否共享，解释一次替换为什么会或不会传到另一份存档。"}, {"idx": "02", "title": "染色与四向 BFS", "func": "fill", "ref": "第一场 6–8", "link": "board-interview.html#q06", "days": ["手推 2×2 同色盘，从左上开始写出每轮队列和入队格。", "列出同色、障碍、越界和行尾相邻四种输入，先写预期。", "从空文件写队列和四邻判断，返回变更位置，检查重复下标。", "换成单行、单列与对角同色盘。故意推迟标记，观察重复入队。", "用白板核对，再解释访问 K 格和另扫全盘 N 格的开销。"], "goal": "交可运行的染色函数和四类断言。能解释为什么一维编号相邻不代表左右相邻。", "trace": "从一次点击追到四邻扩展和结果返回。找出标记已访问的准确位置，再确认判胜前是否还有全盘扫描。"}, {"idx": "03", "title": "撤销、回放与结算", "func": "outcome", "ref": "第一场 1–5、9–10", "link": "board-interview.html#q03", "days": ["写出一步操作、变更记录和局面快照各自需要哪些字段。", "复用上周的染色函数，做两步操作，撤回一步，再重放验证。", "独立写胜负判定。加入最后一步达标、无效点击不扣步测试。", "分别在判胜后、发送后、确认后退出，画出可恢复的数据。", "模拟同一关重开后旧成功晚到，区分历史成绩与当前进度。"], "goal": "交三条中断时间线。撤销结果与少走一步一致，回放后颜色、步数和胜负都相同。", "trace": "沿完成回调找存档时点、发包入口和成功确认。分别指出哪行逻辑只更新状态，哪一步才把请求交给网络层。"}, {"idx": "04", "title": "卡片复用与跨端列表", "func": "slot", "ref": "第一场 11–15", "link": "board-interview.html#q11", "days": ["画出 4 个槽位绑定第 1 到 4 关、再跳到第 18 到 21 关。", "手算窗口宽度改变后的可见范围，并写出编号到槽位的映射。", "做一次换绑，记录按下时的关卡、绑定代次和抬起时的值。", "先显示 6 项再换成 5 项，每行 2 项。检查末格内容和点击。", "在 Unity 小场景中滚动并记录活跃卡片数，或先输出绑定日志。"], "goal": "交换绑前后对照。按下第 2 关再换到第 18 关，按同一项才触发的规则验证不误开。", "trace": "从滚动回调追到卡片换绑、点击监听和头像刷新。找出旧回调返回时，代码凭什么确认当前还是同一关。"}, {"idx": "05", "title": "跨服投票与异步回包", "func": "mergeVote", "ref": "第一场 16–20", "link": "board-interview.html#q16", "days": ["画查询 A 和改选 B 的发送、响应顺序。每步标出档位和版本。", "假设从 2 改到 5，旧查询返回 2 且权限关闭，逐字段预测。", "独立实现合并规则，检查改选成功、失败、截票与换场。", "调换回调顺序，再让补查也读到 2。写出两种可能的历史。", "用白板复核六个场景，给服务端写一个能消除歧义的问题。"], "goal": "交六行结果表。说明何时保留 5、何时接受 2、何时丢弃整包，以及本地版本的局限。", "trace": "找出查询保存版本、改选成功更新版本和回包写入三个位置。再查补查执行前如何判断原场次仍有效。"}, {"idx": "06", "title": "昼夜时间与场景过渡", "func": "phase", "ref": "第一场 21–24", "link": "board-interview.html#q21", "days": ["分别画规则入夜、提示播放、光照输出，不用同一个布尔值。", "假设横幅 1 秒、渐变 2 秒，列出 0、1、1.5、3 秒的状态。", "用可手动推进的时钟写阶段函数，再加提示缺失时的超时。", "中途进入夜间、切后台再回来、切换视角，检查是否重复播放。", "在渐变中插入时间刷新。记录逻辑输出，另列画面验证步骤。"], "goal": "交一张时序图。能让错误版本复现提前切黑，并区分状态输出与实际渲染证据。", "trace": "沿通知到画面输出记录三个时刻。查横幅不结束时谁解除等待、离场后谁清理，以及场景切换后读取哪份数据。"}, {"idx": "07", "title": "奖池、缓存与重试", "func": "mayRetry", "ref": "第二场 7–10", "link": "client-interview.html#q07", "days": ["画道具跳转和通用兑换券两条路径，指出何时能确定目标池。", "用角色、期次、刷新日和池编号构造缓存。每次只改一个字段。", "实现重试判定。最多发三次，失败先等 10 秒，再等 20 秒。", "只在 0、9、12、31、32、72 秒检查。再让第二次请求延迟失败。", "旧池切到新池，最后才返回旧失败，检查当前失败计数和红点。"], "goal": "交一份带时间的发送日志。立即失败时只在第 0、12、32 秒发包，能解释未在第 10 秒发送的原因。", "trace": "从道具入口到商店定位画调用图。分别跟一次成功和失败回调，检查换池、跨日后旧结果还会改动哪些字段。"}, {"idx": "08", "title": "治疗确认与批量领奖", "func": "canHeal", "ref": "第二场 11–17", "link": "client-interview.html#q14", "days": ["画预览、确认、重试三步，分别列出名单、库存、费用和资格。", "保存名单副本，修改当前界面中的数量，检查重试仍使用原值。", "实现确认判定。复测费用变化、资格失效和库存增加三种情况。", "构造甲乙两个活动中同号任务，一项成功一项失败，合并结果。", "再让第三组超时。列出能直接展示的结果和需要补查的结果。"], "goal": "交名单快照测试和领取结果表。甲的任务成功不会勾选乙的同号任务，重试也不会换人。", "trace": "从确认按钮追到重试调用，标出再次读取的数据与沿用的快照。再检查是否用活动和任务两个维度区分领取结果。"}, {"idx": "09", "title": "赛事编队与战力计算", "func": "power", "ref": "第二场 2–6", "link": "client-interview.html#q02", "days": ["画日常存档和赛事存档的读写顺序，明确何时允许初始化。", "延迟日常数据返回，期间给赛事档写入一队。检查不会被覆盖。", "独立计算普通、进阶两种单位的战力，逐项写出数量和单价。", "把待生效单位并入已生效数量，确认同一批单位只计算一次。", "重做第 1 周的复制题，再加入玩家主动清空阵容的场景。"], "goal": "交一组数量守恒断言。解释等待后为何再次判空，以及空档和主动清空怎样区分。", "trace": "找出空档判断和异步等待结束的位置。选一组小数字手算，再逐项对照数量来源，避免拿练习公式套用实际项目。"}, {"idx": "10", "title": "排序、筛选与行为统计", "func": "before", "ref": "第二场 18–22", "link": "client-interview.html#q18", "days": ["用一条更晚但更远的记录，反驳“时间更晚或距离更近”的比较器。", "固定排序输入。按时间降序、距离升序、唯一编号升序逐层比较。", "独立写比较函数，用同一组数据的不同排列检查输出一致。", "枚举三类筛选的 8 种组合，比较全 false 的表和真正空表。", "写出入口点击、申请受理、最终加入的差别，给每项确定分母。"], "goal": "交两条反例和筛选结果表。能解释稳定排序与确定顺序的区别，不把点击数当加入人数。", "trace": "对照筛选偏好在读档前后的内容。再追一个申请入口，指出仅凭客户端能证明什么，缺的结果由谁提供。"}, {"idx": "11", "title": "特效、资源回调与性能", "func": "canApply", "ref": "第二场 23–28", "link": "client-interview.html#q23", "days": ["列出拖动前已隐藏、拖动中换装、异步加载晚到三种情况。", "构造同一对象归还后再借出的顺序，为两次使用分别编号。", "独立写回调检查。对象相同但代次不同，旧结果必须被拒绝。", "在小场景反复开关页面，统计一次输入对应几次监听与显示。", "固定数据和滚动轨迹，对照复用前后的对象数、帧耗时与分配。"], "goal": "交回调记录和测量条件。无真机数据就标记未测。能指出哪项证据支持哪一个性能结论。", "trace": "追一次拖动中换装。列出主动隐藏、加载完成、归还与恢复的先后顺序，检查能否误恢复本来就隐藏的对象。"}, {"idx": "12", "title": "独立接管与综合验收", "func": "accept", "ref": "第二场 29–34", "link": "client-interview.html#q32", "days": ["抽取染色或投票，闭卷画出数据、规则、界面与请求的边界。", "写一个最小流程，记录发送、关闭、重开、响应四个事件。", "独立写应答归属判断，在同一关重开和跨期时分别插入旧响应。", "请 Agent 只改一个条件。先预测结果，再独立修正并保留失败用例。", "从干净目录重跑。录制三分钟说明，区分原工作贡献和本次练习。"], "goal": "交独立实现、失败与修复记录、口述录音。七天后换另一模块抽测，卡住的步骤继续补练。", "trace": "选一个自己确实审阅过的改动，在获授权的本地环境复核输入、前提和证据。分栏记录当时已知与这次才弄懂的部分。"}];
+const key='slg-study-weeks-v1', $=id=>document.getElementById(id), message=t=>$('notice').textContent=t;
+const labels=['能合上资料解释输入、状态和输出','从空白实现核心函数并实际运行','用同一反例验证修正前后的表现','约 48 小时后独立完成变式','7 天后复测仍能说明关键判断'];
+function fresh(){return lessons.map(()=>({days:Array(5).fill(false),checks:Array(5).fill(false),note:''}))}
+function decode(v){
+ const valid=a=>Array.isArray(a)&&a.length===5&&a.every(x=>typeof x==='boolean');
+ if(v?.format!==key||!Array.isArray(v.items)||v.items.length!==12||v.items.some(t=>!valid(t?.days)||!valid(t?.checks)||typeof t.note!=='string'||t.note.length>6000))throw Error('format');
+ return v.items.map(t=>({days:t.days,checks:t.checks,note:t.note}))
+}
+let items=fresh(),index=0;
+try{const old=localStorage.getItem(key);if(old){const data=JSON.parse(old);items=decode(data);if(Number.isInteger(data.at)&&data.at>=0&&data.at<12)index=data.at}}
+catch{message('无法读取本地存储，请及时导出备份。')}
+if(/^#w([1-9]|1[0-2])$/.test(location.hash))index=Number(location.hash.slice(2))-1;
+function snapshot(){return JSON.stringify({format:key,items,at:index},null,2)}
+function save(){
+ try{localStorage.setItem(key,snapshot());message('已保存到当前浏览器。')}
+ catch{message('当前浏览器无法自动保存，离开前请导出。')}
+}
+function statusText(){
+ const n=items.reduce((s,t)=>s+t.days.filter(Boolean).length,0);
+ const ok=items.filter(t=>t.checks.every(Boolean)&&t.note.trim()).length;
+ $('bar').value=n;$('status').textContent='已练 '+n+' / 60 次　·　五项自评齐全且留有笔记 '+ok+' / 12 周　·　本周 '+items[index].days.filter(Boolean).length+' / 5 次'
+}
+function rows(id,tasks,part){
+ const box=$(id);box.replaceChildren();
+ tasks.forEach((s,i)=>{
+   const row=document.createElement('label'),c=document.createElement('input'),txt=document.createElement('span');
+   c.type='checkbox';c.checked=items[index][id][i];row.className=part?'part':'item';
+   if(!part){const seq=document.createElement('small');seq.textContent='第 '+(i+1)+' 次';txt.append(seq)}
+   txt.append(document.createTextNode(s));row.append(c,txt);box.append(row);
+   c.onchange=()=>{items[index][id][i]=c.checked;statusText();save()}
+ })
+}
+function show(n){
+ index=n;const w=lessons[n];$('pickWeek').value=n;$('prev').disabled=n===0;$('next').disabled=n===11;
+ $('week').textContent='第 '+w.idx+' 周';$('topic').textContent=w.title;
+ $('fn').textContent='练习 '+w.func+'　·　运行 lua check.lua '+(n+1);
+ rows('days',w.days,false);rows('checks',labels,true);
+ $('trace').textContent=w.trace;$('goal').textContent='验收　'+w.goal;$('notes').value=items[n].note;
+ $('ref').href=w.link;$('ref').textContent=w.ref+' 轮 ↗';
+ $('white').hidden=![1,2,4].includes(n);$('white').href='whiteboard.html'+(n===4?'#net':'#grid');
+ statusText()
+}
+function switchTo(n){show(n);try{history.replaceState(null,'','#w'+(n+1))}catch{}save()}
+lessons.forEach((w,i)=>$('pickWeek').add(new Option(w.idx+'　'+w.title,i)));
+$('prev').onclick=()=>switchTo(index-1);$('next').onclick=()=>switchTo(index+1);
+$('pickWeek').onchange=e=>switchTo(Number(e.target.value));
+$('notes').oninput=e=>{items[index].note=e.target.value;statusText();save()};
+$('export').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([snapshot()],{type:'application/json'}));a.download='study-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+};
+$('import').onclick=()=>$('load').click();
+$('load').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{if(file.size>500000)throw Error('size');const content=JSON.parse(await file.text());const newItems=decode(content);
+ if(!confirm('导入将替换所有周的练习进度和笔记，继续吗？'))return;
+ items=newItems;switchTo(Number.isInteger(content.at)&&content.at>=0&&content.at<12?content.at:0)}
+ catch{message('文件格式不符，已保留当前记录。')}
+};
+show(index);
+</script></body></html>
