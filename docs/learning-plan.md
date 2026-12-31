@@ -274,4 +274,4 @@
 
 ---
 
-[下载打印版](learning-plan.docx) · [离线学习记录](study.html) · [练习函数](../exercises/tasks.lua) · [运行检查](../exercises/check.lua) · [面试练习](interview-guide.md)
+[按周推演与面试追问](lessons/README.md) · [36 页课程](lessons/handbook.pdf) · [深拷贝专题](lua-copy/lua-deep-copy.pdf) · [下载打印版](learning-plan.docx) · [离线学习记录](study.html) · [练习函数](../exercises/tasks.lua) · [运行检查](../exercises/check.lua) · [面试练习](interview-guide.md)

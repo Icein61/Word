@@ -1,6 +1,15 @@
 # 策略游戏客户端 · 项目回顾与独立练习
 
-**[下载完整离线包（ZIP）](game-client-interview.zip?raw=true)**　包含 15 份资料、2 个 Lua 练习文件和使用说明。
+**[下载完整离线包（ZIP）](game-client-interview.zip?raw=true)**　解压后可直接打开网页，包含下方全部学习内容、模拟面试和练习。不用安装游戏或联网。
+
+## 先口述，再核对
+
+- **[在 GitHub 阅读 12 周课程](docs/lessons/README.md)**　每周从一个具体问题展开，附 98 条演算记录、60 次练习的参考判断、48 个面试追问和 12 个迁移案例。[36 页讲义](docs/lessons/handbook.pdf) · [离线交互版](docs/lessons/index.html)
+- **[Lua 递归与深拷贝专题（ZIP）](lua-deep-copy.zip?raw=true)**　用一份带循环引用和共享子表的编队数据，完整走完 50 个动作。[18 页讲义](docs/lua-copy/lua-deep-copy.pdf) · [交互回放](docs/lua-copy/lua-deep-copy.html) · [逐步记录](docs/lua-copy/trace.tsv) · [教学脚本](docs/lua-copy/copy_lab.lua) · [使用方法](docs/lua-copy/README.txt)
+- 暂时不方便写代码时，直接在解压目录打开 `docs/lessons/index.html`，选择周次后先猜下一步。递归专题建议在第 26、34 步停下，分别猜测下一次会返回哪张表。GitHub 浏览网页源码时请改用上面的在线文字版或 PDF。
+- 每周记录与课程可互相跳转。口头答对只表示能解释，独立编码、真实设备和服务交互需要各自验证。案例和数值均为虚构练习。
+
+## 经历与复盘
 
 [项目经历](docs/resume.md) · [一页 Word 版](docs/resume.docx)　｜　[半年工作回顾](docs/work-summary.md) · [回顾 Word 版](docs/work-summary.docx)
 
@@ -12,6 +21,18 @@
 2. 解压后打开 `docs/study.html`。每周做五次练习，分别记录任务进度和独立验收。隔约 48 小时做变式，7 天后复测。
 3. 复制 `exercises` 目录作为个人练习区。编辑 [tasks.lua](exercises/tasks.lua) 的本周函数，在该目录中用 Lua 运行 `lua check.lua 1`。数字是周次，`lua check.lua all` 会运行 [全部样例检查](exercises/check.lua)。未填写的函数会提示 TODO。先用很小的输入排查循环，必要时按 Ctrl+C 停止。
 4. 通过样例后，自己构造一次失败。记录哪个判断错了、为什么错、换个条件还能否独立修改。配套练习使用虚构数据，不依赖项目源代码。
+
+## 想验证实现时
+
+原 `exercises` 目录保留空白题，想独立作答时无需先看参考实现。以下脚本都只使用练习数据。进入 `solutions` 目录后运行。
+
+| 文件 | 用途 |
+| --- | --- |
+| [reference.lua](solutions/reference.lua) | 12 道核心题的参考实现，函数与空白练习对应 |
+| [replay.lua](solutions/replay.lua) | 运行 `lua replay.lua` 逐周推演，追加 2 等数字只输出对应周次 |
+| [verify.lua](solutions/verify.lua) | 运行 `lua verify.lua` 检查边界，包含 8,748 组棋盘与操作、24 种排序输入 |
+
+另可在临时目录中将参考实现复制为 `tasks.lua`，连同原练习的 `check.lua` 执行 `lua check.lua all`。不要覆盖自己的作答。练习已用 Lua 5.1.5 和 5.4.8 运行。界面和协议相关的案例只模拟规则，不包含真实环境的性能结论。
 
 ## 离线资料
 

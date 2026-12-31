@@ -1,0 +1,51 @@
+﻿步骤	动作	栈底至栈顶	当前操作	已登记映射	已分配副本及字段	解释
+01	进入	A	复制根表 A	空	空	根调用只接收一张队伍表。映射表在这次复制中共用。
+02	建表	A	创建空表 A′	空	A′{}	先分配空表。此时它已经存在，映射里还找不到它。
+03	登记	A	登记 A → A′	A → A′	A′{}	先保存 A 的副本，才能安全地向下递归。
+04	进入	A → name 的键	复制键 “name”	A → A′	A′{}	本例会复制每一个键。即使是字符串，也计一次调用。
+05	返回	A → name 的键	返回键 “name”	A → A′	A′{}	键已经返回给外层，仍需等待字段值。
+06	进入	A → A.name	读取 A.name → “第一队”	A → A′	A′{}	取出原表中的队名。字符串不能被原地改写。
+07	返回	A → A.name	返回 “第一队”	A → A′	A′{}	当前只拿到了返回值。下一步才写到新表。
+08	写入	A	A′.name ← “第一队”	A → A′	A′{name=第一队}	第一项写入完成。此处只改变副本 A′。
+09	进入	A → main 的键	复制键 “main”	A → A′	A′{name=第一队}	进入主将字段。先处理键，再进入对应的值。
+10	返回	A → main 的键	返回键 “main”	A → A′	A′{name=第一队}	主将字段的名字已确定，字段值还在原表 B。
+11	进入	A → A.main	读取 A.main → B	A → A′	A′{name=第一队}	进入 B 时，A 的复制暂停。A′.main 此刻尚未写入。
+12	建表	A → A.main	创建空表 B′	A → A′	A′{name=第一队};B′{}	第二张空表分配完毕。父调用仍在等它返回。
+13	登记	A → A.main	登记 B → B′	A → A′　B → B′	A′{name=第一队};B′{}	以后从其他路径再遇到 B，就可以拿到 B′。
+14	进入	A → A.main → id 的键	复制键 “id”	A → A′　B → B′	A′{name=第一队};B′{}	当前有三层复制调用。最外层 A 和中间层 B 在等待。
+15	返回	A → A.main → id 的键	返回键 “id”	A → A′　B → B′	A′{name=第一队};B′{}	只拿到了字段名 id，尚未读取 101。
+16	进入	A → A.main → B.id	读取 B.id → 101	A → A′　B → B′	A′{name=第一队};B′{}	101 是数字，直接按值返回即可。
+17	返回	A → A.main → B.id	返回 101	A → A′　B → B′	A′{name=第一队};B′{}	返回至 B 所在的那一层，再完成赋值。
+18	写入	A → A.main	B′.id ← 101	A → A′　B → B′	A′{name=第一队};B′{id=101}	B′ 上有了第一个字段。A′ 仍未连接 B′。
+19	进入	A → A.main → level 的键	复制键 “level”	A → A′　B → B′	A′{name=第一队};B′{id=101}	接下来读取等级字段。
+20	返回	A → A.main → level 的键	返回键 “level”	A → A′　B → B′	A′{name=第一队};B′{id=101}	键 level 已返回，不需要为它新建表。
+21	进入	A → A.main → B.level	读取 B.level → 50	A → A′　B → B′	A′{name=第一队};B′{id=101}	读取原始等级 50。后面的改值实验发生在复制结束之后。
+22	返回	A → A.main → B.level	返回 50	A → A′　B → B′	A′{name=第一队};B′{id=101}	数字返回给 B 的复制调用。
+23	写入	A → A.main	B′.level ← 50	A → A′　B → B′	A′{name=第一队};B′{id=101,level=50}	B′ 暂时只有 id 与 level。接下来会遇到回边。
+24	进入	A → A.main → owner 的键	复制键 “owner”	A → A′　B → B′	A′{name=第一队};B′{id=101,level=50}	先复制回指字段名 owner。
+25	返回	A → A.main → owner 的键	返回键 “owner”	A → A′　B → B′	A′{name=第一队};B′{id=101,level=50}	接下来要处理的是 owner 指向的原始队伍 A。
+26	进入	A → A.main → B.owner	读取 B.owner → A	A → A′　B → B′	A′{name=第一队};B′{id=101,level=50}	这是第二次进入 A。先查映射，此时不应再建一张表。
+27	命中	A → A.main → B.owner	复用 A′，不再向下展开	A → A′　B → B′	A′{name=第一队};B′{id=101,level=50}	A′ 虽然只写好了队名，身份已经确定，可立即复用。
+28	返回	A → A.main → B.owner	返回 A′	A → A′　B → B′	A′{name=第一队};B′{id=101,level=50}	返回 A′ 的引用。外层 A 的整次复制仍在继续。
+29	写入	A → A.main	B′.owner ← A′	A → A′　B → B′	A′{name=第一队};B′{id=101,level=50,owner=A′}	B′.owner 已指向 A′。反向的 A′.main 还没写好。
+30	返回	A → A.main	返回 B′	A → A′　B → B′	A′{name=第一队};B′{id=101,level=50,owner=A′}	B′ 的三个字段已完成。现在把 B′ 交回队伍层。
+31	写入	A	A′.main ← B′	A → A′　B → B′	A′{name=第一队,main=B′};B′{id=101,level=50,owner=A′}	写入主将后，副本内部的双向关系闭合。
+32	进入	A → selected 的键	复制键 “selected”	A → A′　B → B′	A′{name=第一队,main=B′};B′{id=101,level=50,owner=A′}	处理另一个指向同一成员的字段。
+33	返回	A → selected 的键	返回键 “selected”	A → A′　B → B′	A′{name=第一队,main=B′};B′{id=101,level=50,owner=A′}	字段名不同，不代表它指向不同的表。
+34	进入	A → A.selected	读取 A.selected → B	A → A′　B → B′	A′{name=第一队,main=B′};B′{id=101,level=50,owner=A′}	selected 读到原表 B。B 的复制早已返回。
+35	命中	A → A.selected	复用 B′，不再向下展开	A → A′　B → B′	A′{name=第一队,main=B′};B′{id=101,level=50,owner=A′}	映射仍然保留 B → B′。如果在第 30 步删除它，就会多复制一次。
+36	返回	A → A.selected	返回 B′	A → A′　B → B′	A′{name=第一队,main=B′};B′{id=101,level=50,owner=A′}	直接返回 B′，不再进入 id、level 和 owner。
+37	写入	A	A′.selected ← B′	A → A′　B → B′	A′{name=第一队,main=B′,selected=B′};B′{id=101,level=50,owner=A′}	现在两个字段都指向 B′。改其中一条路径的等级，另一条也能读到。
+38	进入	A → units 的键	复制键 “units”	A → A′　B → B′	A′{name=第一队,main=B′,selected=B′};B′{id=101,level=50,owner=A′}	开始处理最后一个独立分支。
+39	返回	A → units 的键	返回键 “units”	A → A′　B → B′	A′{name=第一队,main=B′,selected=B′};B′{id=101,level=50,owner=A′}	键 units 已返回。
+40	进入	A → A.units	读取 A.units → C	A → A′　B → B′	A′{name=第一队,main=B′,selected=B′};B′{id=101,level=50,owner=A′}	原表 C 第一次出现。映射表里还没有它。
+41	建表	A → A.units	创建空表 C′	A → A′　B → B′	A′{name=第一队,main=B′,selected=B′};B′{id=101,level=50,owner=A′};C′{}	分配第三张业务副本，此时 C′ 仍为空。
+42	登记	A → A.units	登记 C → C′	A → A′　B → B′　C → C′	A′{name=第一队,main=B′,selected=B′};B′{id=101,level=50,owner=A′};C′{}	C 也要登记。通用算法无需预先知道它会不会再次出现。
+43	进入	A → A.units → infantry 的键	复制键 “infantry”	A → A′　B → B′　C → C′	A′{name=第一队,main=B′,selected=B′};B′{id=101,level=50,owner=A′};C′{}	进入 C 的唯一字段，先复制键。
+44	返回	A → A.units → infantry 的键	返回键 “infantry”	A → A′　B → B′　C → C′	A′{name=第一队,main=B′,selected=B′};B′{id=101,level=50,owner=A′};C′{}	步兵字段名已返回。
+45	进入	A → A.units → C.infantry	读取 C.infantry → 10000	A → A′　B → B′　C → C′	A′{name=第一队,main=B′,selected=B′};B′{id=101,level=50,owner=A′};C′{}	读取数量 10000，数字不需要映射。
+46	返回	A → A.units → C.infantry	返回 10000	A → A′　B → B′　C → C′	A′{name=第一队,main=B′,selected=B′};B′{id=101,level=50,owner=A′};C′{}	把数量传回 C 的复制调用。
+47	写入	A → A.units	C′.infantry ← 10000	A → A′　B → B′　C → C′	A′{name=第一队,main=B′,selected=B′};B′{id=101,level=50,owner=A′};C′{infantry=10000}	C′ 现在含有自己的兵力字段。
+48	返回	A → A.units	返回 C′	A → A′　B → B′　C → C′	A′{name=第一队,main=B′,selected=B′};B′{id=101,level=50,owner=A′};C′{infantry=10000}	C′ 完成并交回外层。
+49	写入	A	A′.units ← C′	A → A′　B → B′　C → C′	A′{name=第一队,main=B′,selected=B′,units=C′};B′{id=101,level=50,owner=A′};C′{infantry=10000}	A′ 的四个字段全部就位。
+50	返回	A	返回 A′	A → A′　B → B′　C → C′	A′{name=第一队,main=B′,selected=B′,units=C′};B′{id=101,level=50,owner=A′};C′{infantry=10000}	根调用返回 A′。调用方拿到副本，临时映射随后可以释放。

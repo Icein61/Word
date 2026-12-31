@@ -11,7 +11,7 @@ progress{width:100%;height:13px;accent-color:#08695d}input{accent-color:#08695d}
 @media(max-width:780px){.layout{grid-template-columns:1fr}.panel,.wrap,main{padding:16px}h2{font-size:20px}select{width:100%;font-size:15px}.pager{gap:9px}button{font-size:15px}}
 </style></head>
 <body><header><div class="wrap"><div class="top"><b>Unity + Lua　 /　个人练习</b><a href="project-review.html">项目复盘 ↗</a></div>
-<h1>12 周独立练习</h1><p>先写自己的预测，再写代码。每周用一个没见过的条件检验理解。</p></div></header>
+<h1>12 周独立练习</h1><p>先口述预测，核对推演，再独立实现。每周用一个没见过的条件检验理解。</p></div></header>
 <main>
 <details id="intro"><summary>从这里开始　·　第一小时怎么练</summary>
 <p>前 10 分钟画两支队伍引用的成员表。接着用 25 分钟尝试直接赋值、浅拷贝和复制内层数组。再用 15 分钟写一条能让浅拷贝失败的测试。最后 10 分钟合上代码，说明修改一支队伍为什么会影响另一支。</p>
@@ -23,7 +23,7 @@ progress{width:100%;height:13px;accent-color:#08695d}input{accent-color:#08695d}
 <div class="layout">
 <section class="panel"><div class="tag" id="week"></div><h2 id="topic"></h2><div class="small" id="fn"></div>
 <h3>本周动手任务</h3><div id="days"></div><h3>回到项目</h3><p id="trace"></p><p id="goal" class="note"></p>
-<div class="row small"><a id="ref" href="board-interview.html">对照问答</a><a id="white" href="whiteboard.html">交互白板</a><a href="practice.html">专项题库</a></div></section>
+<div class="row small"><a id="lesson" href="lessons/index.html#w1">本周逐步推演</a><a id="ref" href="board-interview.html">对照问答</a><a id="white" href="whiteboard.html">交互白板</a><a href="practice.html">专项题库</a></div></section>
 <section class="panel"><div class="tag">复测与记录</div><h2>哪些已经自己验证？</h2><p class="small">做完任务和通过验收分别统计。自评没有证据时先留空。</p>
 <div id="checks"></div>
 <h3><label for="notes">我的练习笔记</label></h3>
@@ -75,6 +75,7 @@ function show(n){
  $('fn').textContent='练习 '+w.func+'　·　运行 lua check.lua '+(n+1);
  rows('days',w.days,false);rows('checks',labels,true);
  $('trace').textContent=w.trace;$('goal').textContent='验收　'+w.goal;$('notes').value=items[n].note;
+ $('lesson').href='lessons/index.html#w'+(n+1);
  $('ref').href=w.link;$('ref').textContent=w.ref+' 轮 ↗';
  $('white').hidden=![1,2,4].includes(n);$('white').href='whiteboard.html'+(n===4?'#net':'#grid');
  statusText()
